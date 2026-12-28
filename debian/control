@@ -2,17 +2,19 @@ Source: pybricks-micropython
 Maintainer: David Lechner <david@lechnology.com>
 Section: python
 Priority: optional
-Build-Depends: debhelper (>= 10), libffi-dev, libgrx-3.0-dev, libi2c-dev,
-    libudev-dev, uthash-dev, pkg-config, python, python3
+Build-Depends: debhelper-compat (= 13), libffi-dev, libgrx-3.0-dev, libi2c-dev,
+    libudev-dev, uthash-dev, pkg-config, python3
 Standards-Version: 3.9.8
-Vcs-Browser: https://github.com/pybricks/pybricks-micropython
-Vcs-Git: https://github.com/pybricks/pybricks-micropython.git
+Vcs-Browser: https://github.com/ev3dev/pybricks-micropython
+Vcs-Git: https://github.com/ev3dev/pybricks-micropython.git -b ev3dev-trixie
 Homepage: https://pybricks.com
 
 Package: pybricks-micropython
 Architecture: linux-any
-Depends: ${shlibs:Depends}, ${misc:Depends}, alsa-utils, espeak,
-    ev3dev-media (>= 1.2.0), libmagickwand-6.q16-3
+Depends: ${shlibs:Depends}, ${misc:Depends}, alsa-utils,
+    espeak-ng-espeak | espeak, ev3dev-media (>= 1.2.0),
+    libgrx-3.0-2-plugin-linuxfb, libsndfile1, xfonts-75dpi, xfonts-100dpi
+Recommends: brickrun, pybricks-micropython-lib
 Description: Python implementation for microcontrollers and constrained systems
  MicroPython implements the entire Python 3.4 syntax (including exceptions,
  with, yield from, etc., and additionally async/await keywords from Python

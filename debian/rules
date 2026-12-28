@@ -2,7 +2,8 @@
 # -*- makefile -*-
 #export DH_VERBOSE=1
 
-export DEB_BUILD_OPTIONS=nocheck
+# Do not use the version of this repository as the version of MicroPython.
+export GIT_DIR=/nonexistent
 
 %:
 	dh $@ -Dports/pybricks/bricks/ev3dev
@@ -13,3 +14,6 @@ override_dh_auto_install:
 override_dh_auto_clean:
 	dh_auto_clean
 	make -C mpy-cross clean
+
+# The tests need a mocked EV3.
+override_dh_auto_test:

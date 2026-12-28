@@ -1,3 +1,18 @@
+pybricks-micropython (2.0.0-1) trixie; urgency=medium
+
+  [ Project516 ]
+  * Build with GCC 14 and Python 3, with fixes from later versions of MicroPython
+    and Pybricks.
+  * Fix that the names of the default font could be lost.
+  * Load images for the old pybricks.ev3brick module without ImageMagick. The
+    images must be PNG files.
+  * Use espeak-ng.
+
+  [ David Lechner ]
+  * Fix that no sensors were found when a WeDo hub was connected.
+
+ -- David Lechner <david@lechnology.com>  Mon, 28 Dec 2026 18:30:00 -0600
+
 pybricks-micropython (2.0.0) stretch; urgency=medium
 
   * Allow DataLog to append existing file
