@@ -1,0 +1,223 @@
+From: David Lechner <david@lechnology.com>
+Date: Mon, 28 Dec 2026 18:10:38 -0600
+Subject: bricks/ev3dev: load fonts with old names from their files
+
+In trixie, the names of the bitmap fonts start with the name of the maker,
+for example "Adobe Helvetica". A search for "Helvetica" or "Lucida", like for
+the default font, finds a different font.
+
+Map the old names to the files that were found in stretch, so that programs
+look the same as before. This is also faster: on the EV3, finding the first
+font by name takes 0.9 seconds, also for the default font. Loading the file
+takes 0.02 seconds.
+---
+ ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c | 168 ++++++++++++++++++++-
+ 1 file changed, 161 insertions(+), 7 deletions(-)
+
+diff --git a/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c b/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c
+index 91b158b..5a2cc3d 100644
+--- a/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c
++++ b/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c
+@@ -4,6 +4,8 @@
+ 
+ // class Screen
+ 
++#include <limits.h>
++#include <stdio.h>
+ #include <string.h>
+ 
+ #include <grx-3.0.h>
+@@ -40,6 +42,153 @@ STATIC void ev3dev_Font_init(ev3dev_Font_obj_t *self, GrxFont *font) {
+     self->height = mp_obj_new_int(grx_font_get_height(font));
+ }
+ 
++// Newer versions of FreeType put the name of the maker in front of the names of
++// bitmap fonts. Programs still use the old names.
++typedef struct {
++    const char *old_name;
++    const char *new_name;
++    // start of the file names, or NULL if they do not have the usual sizes
++    const char *regular_file;
++    const char *bold_file;
++} ev3dev_font_name_t;
++
++STATIC const ev3dev_font_name_t ev3dev_font_names[] = {
++    {
++        .old_name = "Helvetica",
++        .new_name = "Adobe Helvetica",
++        .regular_file = "helvR",
++        .bold_file = "helvB",
++    },
++    {
++        .old_name = "Lucida",
++        .new_name = "B&H Lucida",
++        .regular_file = "luRS",
++        .bold_file = "luBS",
++    },
++    {
++        .old_name = "LucidaBright",
++        .new_name = "B&H LucidaBright",
++        .regular_file = "lubB",
++        .bold_file = "lubB",
++    },
++    {
++        .old_name = "LucidaTypewriter",
++        .new_name = "B&H LucidaTypewriter",
++        .regular_file = "lutRS",
++        .bold_file = "lutBS",
++    },
++    {
++        .old_name = "Times",
++        .new_name = "Adobe Times",
++        .regular_file = "timR",
++        .bold_file = "timB",
++    },
++    {
++        .old_name = "Courier",
++        .new_name = "Adobe Courier",
++        .regular_file = "courR",
++        .bold_file = "courB",
++    },
++    {
++        .old_name = "New Century Schoolbook",
++        .new_name = "Adobe New Century Schoolbook",
++        .regular_file = "ncenR",
++        .bold_file = "ncenB",
++    },
++    {
++        .old_name = "Charter",
++        .new_name = "Bitstream Charter",
++    },
++    {
++        .old_name = "Clean",
++        .new_name = "Schumacher Clean",
++    },
++    {
++        .old_name = "Fixed",
++        .new_name = "Misc Fixed",
++    },
++    {
++        .old_name = "Terminal",
++        .new_name = "DEC Terminal",
++    },
++    {
++        .old_name = "Unifont",
++        .new_name = "GNU Unifont",
++    },
++};
++
++// The end of the file name with the best size. These are the files that
++// fontconfig found in ev3dev-stretch. It used 75 dpi, not the screen dpi.
++STATIC const struct {
++    int max_size;
++    const char *dir;
++    const char *file_size;
++} ev3dev_font_sizes[] = {
++    { .max_size = 8, .dir = "75dpi", .file_size = "08" },
++    { .max_size = 10, .dir = "75dpi", .file_size = "10" },
++    { .max_size = 11, .dir = "100dpi", .file_size = "08" },
++    { .max_size = 12, .dir = "75dpi", .file_size = "12" },
++    { .max_size = 14, .dir = "100dpi", .file_size = "10" },
++    { .max_size = 16, .dir = "100dpi", .file_size = "12" },
++    { .max_size = 17, .dir = "75dpi", .file_size = "18" },
++    // only Lucida has size 19, the others use the next line
++    { .max_size = 18, .dir = "75dpi", .file_size = "19" },
++    { .max_size = 18, .dir = "75dpi", .file_size = "18" },
++    { .max_size = 21, .dir = "100dpi", .file_size = "14" },
++    { .max_size = 23, .dir = "75dpi", .file_size = "24" },
++    { .max_size = 24, .dir = "100dpi", .file_size = "18" },
++    // only Lucida has size 19, the others use the next line
++    { .max_size = 28, .dir = "100dpi", .file_size = "19" },
++    { .max_size = 28, .dir = "100dpi", .file_size = "18" },
++    { .max_size = INT_MAX, .dir = "100dpi", .file_size = "24" },
++};
++
++// Loads a font from its file if it has one of the old names. This is also much
++// faster than finding it by name.
++STATIC GrxFont *ev3dev_Font_load_file(const ev3dev_font_name_t *name, int size, bool bold) {
++    if (!name || !name->regular_file || size < 0) {
++        return NULL;
++    }
++
++    for (size_t i = 0; i < MP_ARRAY_SIZE(ev3dev_font_sizes); i++) {
++        if (size > ev3dev_font_sizes[i].max_size) {
++            continue;
++        }
++        char path[80];
++        snprintf(path, sizeof(path), "/usr/share/fonts/X11/%s/%s%s-ISO8859-1.pcf.gz",
++            ev3dev_font_sizes[i].dir, bold ? name->bold_file : name->regular_file,
++            ev3dev_font_sizes[i].file_size);
++        GrxFont *font = grx_font_load_from_file(path, NULL);
++        if (font) {
++            return font;
++        }
++    }
++
++    return NULL;
++}
++
++STATIC GrxFont *ev3dev_Font_load(const char *family, int size, bool bold, bool monospace,
++    const char *lang, const char *script, GError **error) {
++
++    const ev3dev_font_name_t *name = NULL;
++    for (size_t i = 0; family && i < MP_ARRAY_SIZE(ev3dev_font_names); i++) {
++        if (!g_ascii_strcasecmp(family, ev3dev_font_names[i].old_name)) {
++            name = &ev3dev_font_names[i];
++        }
++    }
++
++    if (!monospace && !lang && !script) {
++        GrxFont *font = ev3dev_Font_load_file(name, size, bold);
++        if (font) {
++            return font;
++        }
++    }
++
++    return grx_font_load_full(name ? name->new_name : family, size, -1,
++        bold ? GRX_FONT_WEIGHT_BOLD : GRX_FONT_WEIGHT_REGULAR, GRX_FONT_SLANT_REGULAR,
++        GRX_FONT_WIDTH_REGULAR, monospace, lang, script, error);
++}
++
+ // This must be called from module.__init__() of module that includes this type
+ // otherwise we will crash when trying to access attributes!
+ void pb_type_ev3dev_Font_init() {
+@@ -49,7 +198,16 @@ void pb_type_ev3dev_Font_init() {
+     }
+ 
+     GError *error = NULL;
+-    GrxFont *font = grx_font_load("Lucida", 12, &error);
++    GrxFont *font = NULL;
++    // This one does depend on the resolution, so only use the file if the
++    // screen has the resolution of the EV3 screen.
++    if (grx_get_dpi() == 119) {
++        font = grx_font_load_from_file(
++            "/usr/share/fonts/X11/100dpi/luRS14-ISO8859-1.pcf.gz", NULL);
++    }
++    if (!font) {
++        font = grx_font_load("B&H Lucida", 12, &error);
++    }
+     if (!font) {
+         mp_obj_t ex = mp_obj_new_exception_msg_varg(
+             &mp_type_RuntimeError, "Failed to load default font: %s", error->message);
+@@ -79,10 +237,6 @@ STATIC mp_obj_t ev3dev_Font_make_new(const mp_obj_type_t *type, size_t n_args, s
+     }
+ 
+     mp_int_t size = arg_vals[ARG_size].u_int;
+-    mp_int_t dpi = -1; // use screen dpi
+-    GrxFontWeight weight = arg_vals[ARG_bold].u_bool ? GRX_FONT_WEIGHT_BOLD : GRX_FONT_WEIGHT_REGULAR;
+-    GrxFontSlant slant = GRX_FONT_SLANT_REGULAR;
+-    GrxFontWidth width = GRX_FONT_WIDTH_REGULAR;
+     bool monospace = arg_vals[ARG_monospace].u_bool;
+ 
+     const char *lang = NULL;
+@@ -99,8 +253,8 @@ STATIC mp_obj_t ev3dev_Font_make_new(const mp_obj_type_t *type, size_t n_args, s
+     }
+ 
+     GError *error = NULL;
+-    GrxFont *font = grx_font_load_full(
+-        family, size, dpi, weight, slant, width, monospace, lang, script, &error);
++    GrxFont *font = ev3dev_Font_load(family, size, arg_vals[ARG_bold].u_bool, monospace,
++        lang, script, &error);
+     if (!font) {
+         mp_obj_t ex = mp_obj_new_exception_msg_varg(
+             &mp_type_RuntimeError, "Failed to load font: %s", error->message);
