@@ -1,0 +1,23 @@
+From: Project516 <138796702+Project516@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 16:36:47 -0600
+Subject: unix/main: fix return type of mp_import_stat
+
+Same as the previous patch, for the program itself. Later versions of
+MicroPython no longer have this function here.
+---
+ ports/unix/main.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ports/unix/main.c b/ports/unix/main.c
+index 38f549f..b0259bc 100644
+--- a/ports/unix/main.c
++++ b/ports/unix/main.c
+@@ -687,7 +687,7 @@ MP_NOINLINE int main_(int argc, char **argv) {
+ }
+ 
+ #if !MICROPY_VFS
+-uint mp_import_stat(const char *path) {
++mp_import_stat_t mp_import_stat(const char *path) {
+     struct stat st;
+     if (stat(path, &st) == 0) {
+         if (S_ISDIR(st.st_mode)) {

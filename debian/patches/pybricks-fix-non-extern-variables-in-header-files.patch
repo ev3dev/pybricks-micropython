@@ -1,0 +1,194 @@
+From: David Lechner <david@pybricks.com>
+Date: Tue, 5 Jan 2021 15:37:30 -0600
+Subject: pybricks: fix non-extern variables in header files
+
+In C, function definitions are implicitly extern, so the extern keyword
+is not needed. But variables are not implicitly extern, so the extern
+keyword is always needed.
+
+Prior to GCC 10, the `-fcommon` flag was set by default which silently
+ignored this mistake.
+
+Fixed by adding extern everywhere. This also uncovered a bug where
+`pybricks.parameters.Icon` was included on all hubs but would have
+resulted in a crash when used on hubs where it should have been omitted.
+
+Issue: https://github.com/pybricks/support/discussions/194
+
+(cherry picked from commit 220afa2f55d52ae049bd77329e38ff1572777f0a of pybricks/pybricks-micropython)
+[ev3dev: adapted to version 2.0.0, where these are different files, without the
+ change for Icon]
+---
+ ports/pybricks/bricks/ev3dev/pb_ev3dev_types.h |  4 +-
+ ports/pybricks/extmod/modbuiltins.h            |  6 +--
+ ports/pybricks/extmod/modmotor.h               |  4 +-
+ ports/pybricks/extmod/modparameters.h          | 58 +++++++++++++-------------
+ ports/pybricks/lib/pbio/include/pbio/control.h | 10 ++---
+ 5 files changed, 41 insertions(+), 41 deletions(-)
+
+diff --git a/ports/pybricks/bricks/ev3dev/pb_ev3dev_types.h b/ports/pybricks/bricks/ev3dev/pb_ev3dev_types.h
+index 42f699f..f63e6c5 100644
+--- a/ports/pybricks/bricks/ev3dev/pb_ev3dev_types.h
++++ b/ports/pybricks/bricks/ev3dev/pb_ev3dev_types.h
+@@ -22,10 +22,10 @@ GrxFont *pb_ev3dev_Font_obj_get_font(mp_const_obj_t obj);
+ 
+ // class Image
+ 
+-const mp_obj_type_t pb_type_ev3dev_Image;
++extern const mp_obj_type_t pb_type_ev3dev_Image;
+ 
+ // class Speaker
+ 
+-const mp_obj_type_t pb_type_ev3dev_Speaker;
++extern const mp_obj_type_t pb_type_ev3dev_Speaker;
+ 
+ #endif // PYBRICKS_INCLUDED_BRICKS_EV3DEV_TYPES_H
+diff --git a/ports/pybricks/extmod/modbuiltins.h b/ports/pybricks/extmod/modbuiltins.h
+index 4dc7195..df45f2f 100644
+--- a/ports/pybricks/extmod/modbuiltins.h
++++ b/ports/pybricks/extmod/modbuiltins.h
+@@ -10,12 +10,12 @@
+ 
+ #include "py/obj.h"
+ 
+-const mp_obj_type_t builtins_Light_type;
+-const mp_obj_type_t builtins_ColorLight_type;
++extern const mp_obj_type_t builtins_Light_type;
++extern const mp_obj_type_t builtins_ColorLight_type;
+ 
+ mp_obj_t builtins_Light_obj_make_new(pbdevice_t *pbdev, const mp_obj_type_t *type);
+ 
+-const mp_obj_type_t builtins_Control_type;
++extern const mp_obj_type_t builtins_Control_type;
+ mp_obj_t builtins_Control_obj_make_new(pbio_control_t *control);
+ 
+ #endif // _PYBRICKS_EXTMOD_MODBUILTINS_H_
+diff --git a/ports/pybricks/extmod/modmotor.h b/ports/pybricks/extmod/modmotor.h
+index 932ff8e..f772a8c 100644
+--- a/ports/pybricks/extmod/modmotor.h
++++ b/ports/pybricks/extmod/modmotor.h
+@@ -15,7 +15,7 @@ typedef struct _motor_Motor_obj_t {
+     mp_obj_t control;
+ } motor_Motor_obj_t;
+ 
+-const mp_obj_type_t motor_Motor_type;
++extern const mp_obj_type_t motor_Motor_type;
+ 
+ // pybricks.builtins.DCMotor class object
+ typedef struct _motor_DCMotor_obj_t {
+@@ -23,6 +23,6 @@ typedef struct _motor_DCMotor_obj_t {
+     pbio_dcmotor_t *dcmotor;
+ } motor_DCMotor_obj_t;
+ 
+-const mp_obj_type_t motor_DCMotor_type;
++extern const mp_obj_type_t motor_DCMotor_type;
+ 
+ #endif // PBDRV_CONFIG_NUM_MOTOR_CONTROLLER
+diff --git a/ports/pybricks/extmod/modparameters.h b/ports/pybricks/extmod/modparameters.h
+index c174f49..d4fa6bf 100644
+--- a/ports/pybricks/extmod/modparameters.h
++++ b/ports/pybricks/extmod/modparameters.h
+@@ -8,20 +8,20 @@
+ 
+ #if PYBRICKS_PY_PARAMETERS
+ 
+-const mp_obj_type_t pb_enum_type_Port;
++extern const mp_obj_type_t pb_enum_type_Port;
+ 
+ // Button Enum
+-const mp_obj_type_t pb_enum_type_Button;
+-const pb_obj_enum_member_t pb_Button_UP_obj;
+-const pb_obj_enum_member_t pb_Button_DOWN_obj;
+-const pb_obj_enum_member_t pb_Button_LEFT_obj;
+-const pb_obj_enum_member_t pb_Button_RIGHT_obj;
+-const pb_obj_enum_member_t pb_Button_CENTER_obj;
+-const pb_obj_enum_member_t pb_Button_LEFT_UP_obj;
+-const pb_obj_enum_member_t pb_Button_LEFT_DOWN_obj;
+-const pb_obj_enum_member_t pb_Button_RIGHT_UP_obj;
+-const pb_obj_enum_member_t pb_Button_RIGHT_DOWN_obj;
+-const pb_obj_enum_member_t pb_Button_BEACON_obj;
++extern const mp_obj_type_t pb_enum_type_Button;
++extern const pb_obj_enum_member_t pb_Button_UP_obj;
++extern const pb_obj_enum_member_t pb_Button_DOWN_obj;
++extern const pb_obj_enum_member_t pb_Button_LEFT_obj;
++extern const pb_obj_enum_member_t pb_Button_RIGHT_obj;
++extern const pb_obj_enum_member_t pb_Button_CENTER_obj;
++extern const pb_obj_enum_member_t pb_Button_LEFT_UP_obj;
++extern const pb_obj_enum_member_t pb_Button_LEFT_DOWN_obj;
++extern const pb_obj_enum_member_t pb_Button_RIGHT_UP_obj;
++extern const pb_obj_enum_member_t pb_Button_RIGHT_DOWN_obj;
++extern const pb_obj_enum_member_t pb_Button_BEACON_obj;
+ #define pb_const_button_up          MP_OBJ_FROM_PTR(&pb_Button_UP_obj)
+ #define pb_const_button_down        MP_OBJ_FROM_PTR(&pb_Button_DOWN_obj)
+ #define pb_const_button_left        MP_OBJ_FROM_PTR(&pb_Button_LEFT_obj)
+@@ -35,32 +35,32 @@ const pb_obj_enum_member_t pb_Button_BEACON_obj;
+ 
+ 
+ // Stop Enum
+-const mp_obj_type_t pb_enum_type_Stop;
+-const pb_obj_enum_member_t pb_Stop_COAST_obj;
+-const pb_obj_enum_member_t pb_Stop_BRAKE_obj;
+-const pb_obj_enum_member_t pb_Stop_HOLD_obj;
++extern const mp_obj_type_t pb_enum_type_Stop;
++extern const pb_obj_enum_member_t pb_Stop_COAST_obj;
++extern const pb_obj_enum_member_t pb_Stop_BRAKE_obj;
++extern const pb_obj_enum_member_t pb_Stop_HOLD_obj;
+ #define pb_const_stop_coast MP_OBJ_FROM_PTR(&pb_Stop_COAST_obj)
+ #define pb_const_stop_brake MP_OBJ_FROM_PTR(&pb_Stop_BRAKE_obj)
+ #define pb_const_stop_hold  MP_OBJ_FROM_PTR(&pb_Stop_HOLD_obj)
+ 
+ // Direction Enum
+-const mp_obj_type_t pb_enum_type_Direction;
+-const pb_obj_enum_member_t pb_Direction_CLOCKWISE_obj;
+-const pb_obj_enum_member_t pb_Direction_COUNTERCLOCKWISE_obj;
++extern const mp_obj_type_t pb_enum_type_Direction;
++extern const pb_obj_enum_member_t pb_Direction_CLOCKWISE_obj;
++extern const pb_obj_enum_member_t pb_Direction_COUNTERCLOCKWISE_obj;
+ #define pb_const_direction_clockwise        MP_OBJ_FROM_PTR(&pb_Direction_CLOCKWISE_obj)
+ #define pb_const_direction_counterclockwise MP_OBJ_FROM_PTR(&pb_Direction_COUNTERCLOCKWISE_obj)
+ 
+ // Color enum
+-const mp_obj_type_t pb_enum_type_Color;
+-const pb_obj_enum_member_t pb_Color_BLACK_obj;
+-const pb_obj_enum_member_t pb_Color_PURPLE_obj;
+-const pb_obj_enum_member_t pb_Color_BLUE_obj;
+-const pb_obj_enum_member_t pb_Color_GREEN_obj;
+-const pb_obj_enum_member_t pb_Color_YELLOW_obj;
+-const pb_obj_enum_member_t pb_Color_ORANGE_obj;
+-const pb_obj_enum_member_t pb_Color_RED_obj;
+-const pb_obj_enum_member_t pb_Color_WHITE_obj;
+-const pb_obj_enum_member_t pb_Color_BROWN_obj;
++extern const mp_obj_type_t pb_enum_type_Color;
++extern const pb_obj_enum_member_t pb_Color_BLACK_obj;
++extern const pb_obj_enum_member_t pb_Color_PURPLE_obj;
++extern const pb_obj_enum_member_t pb_Color_BLUE_obj;
++extern const pb_obj_enum_member_t pb_Color_GREEN_obj;
++extern const pb_obj_enum_member_t pb_Color_YELLOW_obj;
++extern const pb_obj_enum_member_t pb_Color_ORANGE_obj;
++extern const pb_obj_enum_member_t pb_Color_RED_obj;
++extern const pb_obj_enum_member_t pb_Color_WHITE_obj;
++extern const pb_obj_enum_member_t pb_Color_BROWN_obj;
+ #define pb_const_color_black    MP_OBJ_FROM_PTR(&pb_Color_BLACK_obj)
+ #define pb_const_color_purple   MP_OBJ_FROM_PTR(&pb_Color_PURPLE_obj)
+ #define pb_const_color_blue     MP_OBJ_FROM_PTR(&pb_Color_BLUE_obj)
+diff --git a/ports/pybricks/lib/pbio/include/pbio/control.h b/ports/pybricks/lib/pbio/include/pbio/control.h
+index 521cb6b..2f16bb0 100644
+--- a/ports/pybricks/lib/pbio/include/pbio/control.h
++++ b/ports/pybricks/lib/pbio/include/pbio/control.h
+@@ -53,11 +53,11 @@ typedef bool (*pbio_control_on_target_t)(pbio_trajectory_t *trajectory,
+                                          bool stalled);
+ 
+ // Functions to check whether motion is done
+-pbio_control_on_target_t pbio_control_on_target_always;
+-pbio_control_on_target_t pbio_control_on_target_never;
+-pbio_control_on_target_t pbio_control_on_target_angle;
+-pbio_control_on_target_t pbio_control_on_target_time;
+-pbio_control_on_target_t pbio_control_on_target_stalled;
++extern pbio_control_on_target_t pbio_control_on_target_always;
++extern pbio_control_on_target_t pbio_control_on_target_never;
++extern pbio_control_on_target_t pbio_control_on_target_angle;
++extern pbio_control_on_target_t pbio_control_on_target_time;
++extern pbio_control_on_target_t pbio_control_on_target_stalled;
+ 
+ typedef enum {
+     PBIO_CONTROL_NONE,   /**< No control */

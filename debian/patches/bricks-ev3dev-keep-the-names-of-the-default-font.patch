@@ -1,0 +1,29 @@
+From: Project516 <138796702+Project516@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 16:36:47 -0600
+Subject: bricks/ev3dev: keep the names of the default font
+
+The garbage collector does not scan the object of the default font, so it
+could free the strings with the family and the style. Use qstrs, which are
+never freed.
+---
+ ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c b/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c
+index b97205f..91b158b 100644
+--- a/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c
++++ b/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c
+@@ -31,10 +31,11 @@ STATIC void ev3dev_Font_init(ev3dev_Font_obj_t *self, GrxFont *font) {
+     self->base.type = &pb_type_ev3dev_Font;
+     self->font = font;
+ 
++    // The garbage collector does not scan the default font. It keeps qstrs.
+     const char *family = grx_font_get_family(font);
+-    self->family = mp_obj_new_str(family, strlen(family));
++    self->family = mp_obj_new_str_via_qstr(family, strlen(family));
+     const char *style = grx_font_get_style(font);
+-    self->style = mp_obj_new_str(style, strlen(style));
++    self->style = mp_obj_new_str_via_qstr(style, strlen(style));
+     self->width = mp_obj_new_int(grx_font_get_width(font));
+     self->height = mp_obj_new_int(grx_font_get_height(font));
+ }

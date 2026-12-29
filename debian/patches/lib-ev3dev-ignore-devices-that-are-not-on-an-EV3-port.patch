@@ -1,0 +1,37 @@
+From: David Lechner <david@lechnology.com>
+Date: Sun, 27 Dec 2026 02:16:55 -0600
+Subject: lib/ev3dev: ignore devices that are not on an EV3 port
+
+When a WeDo hub was connected, all sensors failed with an I/O error because
+sysfs_get_number() stopped at the first address that does not start with
+"ev3-ports:".
+---
+ ports/pybricks/lib/ev3dev/src/ev3dev_stretch/sysfs.c | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/ports/pybricks/lib/ev3dev/src/ev3dev_stretch/sysfs.c b/ports/pybricks/lib/ev3dev/src/ev3dev_stretch/sysfs.c
+index 08989e8..2e56419 100644
+--- a/ports/pybricks/lib/ev3dev/src/ev3dev_stretch/sysfs.c
++++ b/ports/pybricks/lib/ev3dev/src/ev3dev_stretch/sysfs.c
+@@ -40,15 +40,17 @@ pbio_error_t sysfs_get_number(pbio_port_t port, const char *rdir, int *sysfs_num
+                 return PBIO_ERROR_IO;
+             }
+ 
++            // Other devices, such as a WeDo hub, do not have an EV3 port.
+             char port_char;
+-            if (fscanf(f_address, "ev3-ports:%*[a-z]%c", &port_char) < 1) {
+-                return PBIO_ERROR_IO;
+-            }
+-            pbio_port_t port_found = port_char;
++            bool is_ev3_port = fscanf(f_address, "ev3-ports:%*[a-z]%c", &port_char) == 1;
+ 
+             if (fclose(f_address) != 0) {
+                 return PBIO_ERROR_IO;
+             }
++            if (!is_ev3_port) {
++                continue;
++            }
++            pbio_port_t port_found = port_char;
+ 
+             // If the port matches the requested port, get where it was found.
+             if (port_found == port) {

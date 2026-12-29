@@ -1,0 +1,49 @@
+From: David Lechner <david@pybricks.com>
+Date: Mon, 25 Apr 2022 14:17:13 -0500
+Subject: bricks/ev3dev: fix crash on Ubuntu 22.04
+
+The new GCC version seems to raise a segfault when trying to write to
+a const object. Not sure why this was marked const in the first place.
+Removing the const specifier fixes the crash.
+
+(cherry picked from commit 4c84cc19f11537fdf999a8b5f01a4ad2998a3769 of pybricks/pybricks-micropython)
+---
+ ports/pybricks/bricks/ev3dev/pb_ev3dev_types.h     | 2 +-
+ ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/ports/pybricks/bricks/ev3dev/pb_ev3dev_types.h b/ports/pybricks/bricks/ev3dev/pb_ev3dev_types.h
+index f63e6c5..41e6f7e 100644
+--- a/ports/pybricks/bricks/ev3dev/pb_ev3dev_types.h
++++ b/ports/pybricks/bricks/ev3dev/pb_ev3dev_types.h
+@@ -15,7 +15,7 @@
+ // pb_type_ev3dev_Font_init() more than once.
+ extern const mp_obj_type_t pb_type_ev3dev_Font;
+ #define pb_const_ev3dev_font_DEFAULT (MP_OBJ_FROM_PTR(&pb_const_ev3dev_Font_DEFAULT_obj))
+-extern const struct _ev3dev_Font_obj_t pb_const_ev3dev_Font_DEFAULT_obj;
++extern struct _ev3dev_Font_obj_t pb_const_ev3dev_Font_DEFAULT_obj;
+ void pb_type_ev3dev_Font_init();
+ GrxFont *pb_ev3dev_Font_obj_get_font(mp_const_obj_t obj);
+ 
+diff --git a/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c b/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c
+index 6b2e460..b97205f 100644
+--- a/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c
++++ b/ports/pybricks/bricks/ev3dev/pb_type_ev3dev_font.c
+@@ -25,7 +25,7 @@ typedef struct _ev3dev_Font_obj_t {
+     mp_obj_t height;
+ } ev3dev_Font_obj_t;
+ 
+-const ev3dev_Font_obj_t pb_const_ev3dev_Font_DEFAULT_obj;
++ev3dev_Font_obj_t pb_const_ev3dev_Font_DEFAULT_obj;
+ 
+ STATIC void ev3dev_Font_init(ev3dev_Font_obj_t *self, GrxFont *font) {
+     self->base.type = &pb_type_ev3dev_Font;
+@@ -55,7 +55,7 @@ void pb_type_ev3dev_Font_init() {
+         g_error_free(error);
+         nlr_raise(ex);
+     }
+-    ev3dev_Font_init((ev3dev_Font_obj_t *)&pb_const_ev3dev_Font_DEFAULT_obj, font);
++    ev3dev_Font_init(&pb_const_ev3dev_Font_DEFAULT_obj, font);
+ }
+ 
+ STATIC mp_obj_t ev3dev_Font_make_new(const mp_obj_type_t *type, size_t n_args, size_t n_kw, const mp_obj_t *args) {

@@ -1,0 +1,10 @@
+py-nlr-Add-memory-to-asm-clobbers-list-in-nlr_jump.patch
+py-stackctrl-Add-gcc-pragmas-to-ignore-dangling-pointer-w.patch
+mpy-cross-main-Fix-return-type-of-mp_import_stat.patch
+unix-main-fix-return-type-of-mp_import_stat.patch
+unix-modffi-Use-a-union-for-passing-returning-FFI-values.patch
+pybricks-fix-non-extern-variables-in-header-files.patch
+bricks-ev3dev-fix-crash-on-Ubuntu-22.04.patch
+bricks-ev3dev-keep-the-names-of-the-default-font.patch
+bricks-ev3dev-load-images-of-the-old-display-module-witho.patch
+lib-ev3dev-ignore-devices-that-are-not-on-an-EV3-port.patch

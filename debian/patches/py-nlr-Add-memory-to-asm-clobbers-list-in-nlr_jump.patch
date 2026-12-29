@@ -1,0 +1,76 @@
+From: Damien George <damien@micropython.org>
+Date: Tue, 19 Mar 2024 15:08:42 +1100
+Subject: py/nlr: Add "memory" to asm clobbers list in nlr_jump.
+
+Newer versions of gcc (14 and up) have more sophisticated dead-code
+detection, and the asm clobbers list needs to contain "memory" to inform
+the compiler that the asm code actually does something.
+
+Tested that adding this "memory" line does not change the generated code on
+ARM Thumb2, x86-64 and Xtensa targets (using gcc 13.2).
+
+Fixes issue #14115.
+
+Signed-off-by: Damien George <damien@micropython.org>
+
+(cherry picked from commit 35f3f0a87db2580041dd0f7dfd4361df48887796 of micropython/micropython)
+[ev3dev: only the files that exist in version 1.11]
+---
+ py/nlrthumb.c  | 2 +-
+ py/nlrx64.c    | 2 +-
+ py/nlrx86.c    | 2 +-
+ py/nlrxtensa.c | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/py/nlrthumb.c b/py/nlrthumb.c
+index 5ef70c8..ae32812 100644
+--- a/py/nlrthumb.c
++++ b/py/nlrthumb.c
+@@ -122,7 +122,7 @@ NORETURN void nlr_jump(void *val) {
+     "bx     lr                  \n" // return
+     :                               // output operands
+     : "r"(top)                      // input operands
+-    :                               // clobbered registers
++    : "memory"                      // clobbered registers
+     );
+ 
+     #if defined(__GNUC__)
+diff --git a/py/nlrx64.c b/py/nlrx64.c
+index a3a1cf3..0d2423c 100644
+--- a/py/nlrx64.c
++++ b/py/nlrx64.c
+@@ -105,7 +105,7 @@ NORETURN void nlr_jump(void *val) {
+     "ret                        \n" // return
+     :                               // output operands
+     : "r"(top)                      // input operands
+-    :                               // clobbered registers
++    : "memory"                      // clobbered registers
+     );
+ 
+     for (;;); // needed to silence compiler warning
+diff --git a/py/nlrx86.c b/py/nlrx86.c
+index 59b97d8..1fb5326 100644
+--- a/py/nlrx86.c
++++ b/py/nlrx86.c
+@@ -97,7 +97,7 @@ NORETURN void nlr_jump(void *val) {
+     "ret                        \n" // return
+     :                               // output operands
+     : "r"(top)                      // input operands
+-    :                               // clobbered registers
++    : "memory"                      // clobbered registers
+     );
+ 
+     for (;;); // needed to silence compiler warning
+diff --git a/py/nlrxtensa.c b/py/nlrxtensa.c
+index cd3dee3..3598da5 100644
+--- a/py/nlrxtensa.c
++++ b/py/nlrxtensa.c
+@@ -74,7 +74,7 @@ NORETURN void nlr_jump(void *val) {
+     "ret.n                      \n" // return
+     :                               // output operands
+     : "r"(top)                      // input operands
+-    :                               // clobbered registers
++    : "memory"                      // clobbered registers
+     );
+ 
+     for (;;); // needed to silence compiler warning
