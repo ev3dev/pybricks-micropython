@@ -13,6 +13,7 @@ pybricks-micropython (2.0.0-1) trixie; urgency=medium
   * Find fonts by the names they had in stretch, for example "Helvetica". Load
     them from their files, which is faster.
   * Remove pybricks-upip. It is discontinued.
+  * Start faster by not using udev.
 
  -- David Lechner <david@lechnology.com>  Mon, 28 Dec 2026 18:30:00 -0600
 

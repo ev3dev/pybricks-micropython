@@ -1,0 +1,24 @@
+From: David Lechner <david@lechnology.com>
+Date: Mon, 28 Dec 2026 19:54:48 -0600
+Subject: lib/pbio/ev3dev: turn off the I/O port driver
+
+Nothing uses pbdrv_ioport_ev3dev_get_syspath(). But at each start, the driver
+looked up all ports with udev, which is slow on the EV3, and then it checked
+for changes ten times per second.
+---
+ ports/pybricks/lib/pbio/platform/ev3dev_stretch/pbdrvconfig.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ports/pybricks/lib/pbio/platform/ev3dev_stretch/pbdrvconfig.h b/ports/pybricks/lib/pbio/platform/ev3dev_stretch/pbdrvconfig.h
+index 0d61fea..c270176 100644
+--- a/ports/pybricks/lib/pbio/platform/ev3dev_stretch/pbdrvconfig.h
++++ b/ports/pybricks/lib/pbio/platform/ev3dev_stretch/pbdrvconfig.h
+@@ -20,7 +20,7 @@
+ #define PBDRV_CONFIG_COUNTER_COUNTS_PER_DEGREE              (2)
+ 
+ #define PBDRV_CONFIG_IOPORT                                 (1)
+-#define PBDRV_CONFIG_IOPORT_EV3DEV_STRETCH                  (1)
++#define PBDRV_CONFIG_IOPORT_EV3DEV_STRETCH                  (0)
+ 
+ #define PBDRV_CONFIG_HAS_PORT_A (1)
+ #define PBDRV_CONFIG_HAS_PORT_B (1)

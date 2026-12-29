@@ -9,3 +9,5 @@ bricks-ev3dev-keep-the-names-of-the-default-font.patch
 bricks-ev3dev-load-images-of-the-old-display-module-witho.patch
 lib-ev3dev-ignore-devices-that-are-not-on-an-EV3-port.patch
 bricks-ev3dev-load-fonts-with-old-names-from-their-files.patch
+lib-pbio-ev3dev-turn-off-the-I-O-port-driver.patch
+lib-pbio-ev3dev-find-the-motor-position-sensors-without-u.patch

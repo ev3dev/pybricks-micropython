@@ -3,7 +3,7 @@ Maintainer: David Lechner <david@lechnology.com>
 Section: python
 Priority: optional
 Build-Depends: debhelper-compat (= 13), libffi-dev, libgrx-3.0-dev, libi2c-dev,
-    libudev-dev, uthash-dev, pkg-config, python3
+    pkg-config, python3
 Standards-Version: 3.9.8
 Vcs-Browser: https://github.com/ev3dev/pybricks-micropython
 Vcs-Git: https://github.com/ev3dev/pybricks-micropython.git -b ev3dev-trixie
